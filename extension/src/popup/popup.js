@@ -1,7 +1,6 @@
 // popup/popup.js - Extension Popup Script
 import { api } from '../shared/api';
 import { storage } from '../shared/storage';
-import { VerificationResult } from '../shared/types';
 
 // ─── DOM Elements ───────────────────────────────────────────────────
 const elements = {

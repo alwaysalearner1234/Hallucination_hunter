@@ -54,7 +54,7 @@ class Settings(BaseSettings):
     # Rate limiting
     RATE_LIMIT_REQUESTS_PER_MINUTE: int = 20
     RATE_LIMIT_ENABLED: bool = True
-    MAX_INPUT_length: int = 50000
+    MAX_INPUT_LENGTH: int = 50000
     MAX_FILE_SIZE_MB: int = 10
 
     # Phase 2, Week 6: per-claim verdict cache (Redis, fail-open).

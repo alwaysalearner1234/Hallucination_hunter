@@ -73,6 +73,7 @@ export interface ExtensionSettings {
   defaultMode: VerificationMode;
   autoOpenSidePanel: boolean;
   showNotifications: boolean;
+  verifyPageEnabled?: boolean;
 }
 
 export interface AIPlatformAdapter {

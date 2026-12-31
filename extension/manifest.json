@@ -35,7 +35,8 @@
     "storage",
     "sidePanel",
     "activeTab",
-    "scripting"
+    "scripting",
+    "notifications"
   ],
   "host_permissions": [
     "https://api.truthlayer.example.com/*"
@@ -76,6 +77,15 @@
       "matches": ["<all_urls>"]
     }
   ],
+  "commands": {
+    "verify-selection": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+V",
+        "mac": "Command+Shift+V"
+      },
+      "description": "Verify the selected text"
+    }
+  },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self';"
   }

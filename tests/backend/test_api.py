@@ -1,10 +1,13 @@
 """
 Backend API tests — pytest
 """
+from unittest.mock import AsyncMock, MagicMock
+
 import pytest
 import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
 
+from app.core.database import get_db
 from app.main import app
 
 
@@ -15,8 +18,16 @@ def anyio_backend():
 
 @pytest_asyncio.fixture
 async def client():
+    # An empty database, so these tests need no running Postgres.
+    empty = MagicMock()
+    empty.scalars.return_value.all.return_value = []
+    empty.scalars.return_value.first.return_value = None
+    empty.scalar_one.return_value = 0
+    session = AsyncMock(add=MagicMock(), execute=AsyncMock(return_value=empty))
+    app.dependency_overrides[get_db] = lambda: session
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
+    app.dependency_overrides.pop(get_db, None)
 
 
 class TestHealth:

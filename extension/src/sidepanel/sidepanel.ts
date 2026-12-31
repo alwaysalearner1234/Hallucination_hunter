@@ -54,7 +54,7 @@ const elements = {
   autoOpenPanelCheckbox: document.getElementById('auto-open-panel') as HTMLInputElement,
   showNotificationsCheckbox: document.getElementById('show-notifications') as HTMLInputElement,
   verifyPageEnabledCheckbox: document.getElementById('verify-page-enabled') as HTMLInputElement,
-  testConnectionBtn: document.getElementById('test-connection-btn')!,
+  testConnectionBtn: document.getElementById('test-connection-btn') as HTMLButtonElement,
   openDashboardBtn: document.getElementById('open-dashboard-btn')!,
   settingsBtn: document.getElementById('settings-btn')!,
   historyBtn: document.getElementById('history-btn')!,
@@ -106,7 +106,7 @@ async function loadSettings(): Promise<void> {
   elements.apiUrlInput.value = state.settings.apiUrl || '';
   elements.apiKeyInput.value = state.settings.apiKey || '';
   elements.defaultModeSelect.value = state.settings.defaultMode || 'standard';
-  elements.autoOpenPanelCheckbox.checked = state.settings.autoOpenPanel ?? true;
+  elements.autoOpenPanelCheckbox.checked = state.settings.autoOpenSidePanel ?? true;
   elements.showNotificationsCheckbox.checked = state.settings.showNotifications ?? true;
   elements.verifyPageEnabledCheckbox.checked = state.settings.verifyPageEnabled ?? true;
 }
@@ -128,7 +128,7 @@ function setupEventListeners(): void {
 
   // Filter tabs
   elements.filterTabs.addEventListener('click', (e) => {
-    const tab = e.target.closest('.filter-tab') as HTMLButtonElement;
+    const tab = (e.target as HTMLElement).closest('.filter-tab') as HTMLButtonElement;
     if (tab) {
       state.filter = tab.dataset.filter as any;
       renderResults();
@@ -137,7 +137,7 @@ function setupEventListeners(): void {
 
   // Claims list delegation
   elements.claimsList.addEventListener('click', (e) => {
-    const claimCard = e.target.closest('.claim-card');
+    const claimCard = (e.target as HTMLElement).closest<HTMLElement>('.claim-card');
     if (claimCard) {
       const claimId = claimCard.dataset.claimId;
       if (claimId && state.currentResult) {
@@ -151,8 +151,9 @@ function setupEventListeners(): void {
 
   // History list delegation
   elements.historyList.addEventListener('click', (e) => {
-    const item = e.target.closest('.history-item');
-    if (item && !e.target.closest('.delete-btn')) {
+    const target = e.target as HTMLElement;
+    const item = target.closest<HTMLElement>('.history-item');
+    if (item && !target.closest('.delete-btn')) {
       const id = item.dataset.verificationId;
       if (id) {
         const result = state.history.find(h => h.verification_id === id);
@@ -162,7 +163,7 @@ function setupEventListeners(): void {
       }
     }
 
-    const deleteBtn = e.target.closest('.delete-btn');
+    const deleteBtn = target.closest<HTMLElement>('.delete-btn');
     if (deleteBtn) {
       const id = deleteBtn.dataset.verificationId;
       if (id) {
@@ -371,7 +372,7 @@ function renderClaims(): void {
     : state.currentResult.claims.filter(c => c.verdict === state.filter);
 
   // Update filter tab counts
-  document.querySelectorAll('.filter-tab').forEach(tab => {
+  document.querySelectorAll<HTMLElement>('.filter-tab').forEach(tab => {
     const filter = tab.dataset.filter;
     let count = 0;
     if (filter === 'all') count = state.currentResult!.total_claims;
@@ -398,7 +399,7 @@ function renderClaimCard(claim: Claim): string {
   const confidence = claim.confidence ?? 0;
   const confidenceColor = confidence >= 80 ? '#10B981' : confidence >= 50 ? '#F59E0B' : '#EF4444';
   const hasEvidence = claim.evidence && claim.evidence.length > 0;
-  const evidencePreview = hasEvidence ? claim.evidence[0].snippet.slice(0, 120) + '...' : null;
+  const evidencePreview = hasEvidence ? claim.evidence![0].snippet.slice(0, 120) + '...' : null;
   const sourceCount = claim.evidence?.length ?? 0;
 
   return `

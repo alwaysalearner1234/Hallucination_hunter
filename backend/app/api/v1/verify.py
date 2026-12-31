@@ -20,7 +20,7 @@ from app.schemas.schemas import (
     VerifyRequest, VerificationResponse, ExtractClaimsRequest,
     ExtractClaimsResponse, AgentVerifyRequest, AgentVerifyResponse,
     VerificationStatus, ClaimResponse, SourceResponse, EvidenceResponse,
-    HistoryListResponse, VerifiedAnswerResponse,
+    HistoryListResponse, VerifiedAnswerRequest, VerifiedAnswerResponse,
 )
 from app.services.verification_service import verification_service
 
@@ -220,7 +220,7 @@ async def get_history_item(
     api_key: Optional[ApiKey] = Depends(require_api_key),
 ):
     result = await db.execute(
-        _scoped_session_query(api_key).where(VerificationSession.id == session_id)
+        _scoped_session_query(api_key).where(VerificationSession.id == _session_uuid(session_id))
     )
     session = result.scalars().first()
     if not session:
@@ -236,7 +236,7 @@ async def delete_history_item(
     api_key: Optional[ApiKey] = Depends(require_api_key),
 ):
     result = await db.execute(
-        _scoped_session_query(api_key).where(VerificationSession.id == session_id)
+        _scoped_session_query(api_key).where(VerificationSession.id == _session_uuid(session_id))
     )
     session = result.scalars().first()
     if not session:
@@ -270,6 +270,14 @@ async def delete_my_data(
 
 
 # ── Helpers ───────────────────────────────────────────────────
+def _session_uuid(session_id: str) -> uuid.UUID:
+    """An id that is not a UUID cannot exist, so report it as not found."""
+    try:
+        return uuid.UUID(session_id)
+    except ValueError:
+        raise HTTPException(404, "Verification not found")
+
+
 def _key_id(api_key: Optional[ApiKey]):
     """UUID of the calling key, or None for keyless (auth-off) callers."""
     return api_key.id if api_key is not None else None

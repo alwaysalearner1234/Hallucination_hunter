@@ -31,13 +31,13 @@ Browser extension for Chrome, Firefox, and Safari that verifies AI responses cla
 1. Open `chrome://extensions/`
 2. Enable "Developer mode" (top right)
 3. Click "Load unpacked"
-4. Select the `extension/` folder
+4. Run `npm install && npm run build` in `extension/`, then select `extension/dist/`
 
 ### Firefox (Temporary)
 
 1. Open `about:debugging`
 2. Click "This Firefox" → "Load Temporary Add-on"
-3. Select `extension/manifest.json`
+3. Select `extension/dist/manifest.json` (after `npm run build`)
 
 ### Safari (Web Extension)
 
